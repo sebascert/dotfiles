@@ -1,6 +1,12 @@
 # remap
 
-alias cls='clear'
+unalias cls 2>/dev/null
+cls() {
+    clear
+    if [[ -n "${TMUX:-}" ]] && command -v tmux >/dev/null 2>&1; then
+        tmux clear-history 2>/dev/null
+    fi
+}
 alias gerp='grep'
 
 alias l='ls -CF'

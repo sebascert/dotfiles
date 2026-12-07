@@ -68,3 +68,4 @@ export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quo
 
 # Prefer shared CLI tools over copies exposed by NVM, Cargo, or Mason.
 source "$HOME/.local/bin/env"
+export CLICOLOR=1
