@@ -1,0 +1,9 @@
+# Spelling against English (en_US) and Mexican Spanish (es_MX) Hunspell dictionaries.
+# Replaces Vale.Spelling, which only knows English.
+extends: spelling
+message: "Did you really mean '%s'?"
+level: error
+dicpath: config/dictionaries
+dictionaries:
+  - en_US
+  - es_MX
