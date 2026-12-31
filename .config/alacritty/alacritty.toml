@@ -15,7 +15,7 @@ multiplier = 5
 
 # font
 [font]
-size = 12
+size = 14
 
 # clipboard
 [selection]
