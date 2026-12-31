@@ -60,3 +60,16 @@ chars = "\u001bs"
 key = "R"
 mods = "Command"
 chars = "\u001br"
+
+# Cmd+Q asks for confirmation before quitting (Alacritty has no built-in prompt).
+# Esc/Cancel keeps it open; Enter/Quit closes all Alacritty windows.
+[[keyboard.bindings]]
+key = "Q"
+mods = "Command"
+command = { program = "/usr/bin/osascript", args = [
+  "-e", "tell application \"System Events\"",
+  "-e", "activate",
+  "-e", "display dialog \"Quit Alacritty? All windows will close.\" buttons {\"Cancel\", \"Quit\"} default button \"Quit\" cancel button \"Cancel\" with icon caution",
+  "-e", "end tell",
+  "-e", "tell application \"Alacritty\" to quit",
+] }
