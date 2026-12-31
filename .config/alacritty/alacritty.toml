@@ -20,3 +20,7 @@ size = 12
 # clipboard
 [selection]
 save_to_clipboard = true
+
+# let programs read the clipboard over OSC 52 (cpt), not just write it (ccp)
+[terminal]
+osc52 = "CopyPaste"
