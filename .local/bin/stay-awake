@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Keep this machine awake for unattended runs.
+# Ignores the lid and refuses every suspend/hibernate request (idle, menu, battery).
+# Undo with allow-sleep.
+set -euo pipefail
+command -v systemctl >/dev/null || { echo "stay-awake: needs systemd (Linux)" >&2; exit 1; }
+[[ $EUID -eq 0 ]] || exec sudo -- "$(readlink -f "$0")" "$@"
+
+dropin=/etc/systemd/logind.conf.d/50-stay-awake.conf
+marker=/var/lib/stay-awake/masked-targets
+targets=(sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target)
+
+mkdir -p "${dropin%/*}" "${marker%/*}"
+cat > "$dropin" <<'CONF'
+# Written by stay-awake; removed by allow-sleep.
+[Login]
+HandleLidSwitch=ignore
+HandleLidSwitchExternalPower=ignore
+HandleLidSwitchDocked=ignore
+CONF
+
+# Mask only targets that are not already masked, and remember them for the undo.
+touch "$marker"
+for t in "${targets[@]}"; do
+  if [[ $(systemctl is-enabled "$t" 2>/dev/null || true) != masked ]]; then
+    systemctl mask --quiet "$t"
+    grep -qxF "$t" "$marker" || echo "$t" >> "$marker"
+  fi
+done
+
+systemctl reload systemd-logind
+
+lid=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch)
+echo "Stay-awake ON. Lid: ${lid#s }. Sleep targets:"
+for t in "${targets[@]}"; do printf '  %-30s %s\n' "$t" "$(systemctl is-enabled "$t" 2>/dev/null || true)"; done

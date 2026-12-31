@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Undo stay-awake: restore normal lid and suspend behaviour.
+set -euo pipefail
+command -v systemctl >/dev/null || { echo "allow-sleep: needs systemd (Linux)" >&2; exit 1; }
+[[ $EUID -eq 0 ]] || exec sudo -- "$(readlink -f "$0")" "$@"
+
+dropin=/etc/systemd/logind.conf.d/50-stay-awake.conf
+marker=/var/lib/stay-awake/masked-targets
+targets=(sleep.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target)
+
+rm -f "$dropin"
+rmdir "${dropin%/*}" 2>/dev/null || true   # only if empty
+
+# Unmask only what stay-awake masked.
+if [[ -f $marker ]]; then
+  while read -r t; do [[ -n $t ]] && systemctl unmask --quiet "$t"; done < "$marker"
+  rm -f "$marker"
+  rmdir "${marker%/*}" 2>/dev/null || true
+fi
+
+systemctl reload systemd-logind
+
+lid=$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitch)
+echo "Stay-awake OFF. Lid: ${lid#s }. Sleep targets:"
+for t in "${targets[@]}"; do printf '  %-30s %s\n' "$t" "$(systemctl is-enabled "$t" 2>/dev/null || true)"; done
